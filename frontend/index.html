@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>SpaceMap</title>
+  <link rel="stylesheet" href="./src/style.css"/>
+</head>
+<body>
+<header id="toolbar">
+  <div class="brand">SpaceMap</div>
+  <button id="btnHome" title="Drives">Drives</button>
+  <button id="btnFolder" title="Map a folder">Folder…</button>
+  <span class="sep"></span>
+  <button id="btnUp" title="Up one level (Backspace)" disabled>▲ Up</button>
+  <button id="btnTop" title="Back to scan root (Home)" disabled>⤒ Top</button>
+  <button id="btnRescan" title="Rescan (F5)" disabled>⟳ Rescan</button>
+  <span class="sep"></span>
+  <label>Colour
+    <select id="colorMode">
+      <option value="depth">By depth</option>
+      <option value="type">By file type</option>
+    </select>
+  </label>
+  <label title="Show free and unscanned space on drive maps"><input type="checkbox" id="showFree"/> Free space</label>
+  <button id="btnBig" title="Largest files in this view" disabled>Largest files</button>
+  <nav id="crumbs"></nav>
+</header>
+
+<main id="main">
+  <section id="home">
+    <h1>Where's my disk space?</h1>
+    <p class="sub">Pick a drive to map, or choose a folder.</p>
+    <div id="drives"></div>
+  </section>
+  <div id="mapWrap" hidden>
+    <canvas id="map"></canvas>
+    <canvas id="overlay"></canvas>
+  </div>
+  <aside id="bigPanel" hidden>
+    <div class="panelHead">Largest files <button id="bigClose">✕</button></div>
+    <ol id="bigList"></ol>
+  </aside>
+  <div id="progress" hidden>
+    <div class="box">
+      <div class="ptitle">Scanning <span id="pRoot"></span></div>
+      <div class="pstats"><b id="pBytes">0</b> in <b id="pFiles">0</b> files, <b id="pDirs">0</b> folders <span id="pTime"></span></div>
+      <div class="pcur" id="pCur"></div>
+      <div class="bar"><div id="pBar"></div></div>
+      <button id="btnCancel">Cancel</button>
+    </div>
+  </div>
+  <div id="legend" hidden></div>
+</main>
+
+<footer id="status"><span id="stMain">Ready.</span><span id="stRight"></span></footer>
+
+<div id="menu" hidden>
+  <div data-cmd="zoom">Zoom in</div>
+  <div data-cmd="open">Open</div>
+  <div data-cmd="reveal">Show in Explorer</div>
+  <div data-cmd="copy">Copy path</div>
+  <hr/>
+  <div data-cmd="recycle" class="danger">Move to Recycle Bin…</div>
+</div>
+<div id="tip" hidden></div>
+
+<script src="./src/main.js" type="module"></script>
+</body>
+</html>
