@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
-	"strings"
+	goruntime "runtime"
 	"sync"
 	"time"
 
@@ -143,7 +143,7 @@ func (a *App) GetView(id int32, area float64) (*View, error) {
 		v.Crumbs = append([]Crumb{{c.ID, c.Name}}, v.Crumbs...)
 	}
 	rp := a.root.Name
-	if len(rp) == 3 && strings.HasSuffix(rp, `:\`) {
+	if isVolumeRoot(rp) {
 		if t, f, ok := diskSpace(rp); ok {
 			v.IsVolume, v.Total, v.Free = true, t, f
 		}
@@ -252,10 +252,14 @@ func (a *App) Recycle(id int32) (bool, error) {
 	if n.IsDir {
 		what = fmt.Sprintf("folder (%d files)", n.Files)
 	}
+	bin := "Recycle Bin"
+	if goruntime.GOOS == "darwin" {
+		bin = "Trash"
+	}
 	ans, _ := wr.MessageDialog(a.ctx, wr.MessageDialogOptions{
 		Type:    wr.QuestionDialog,
-		Title:   "Move to Recycle Bin",
-		Message: fmt.Sprintf("Move this %s to the Recycle Bin?\n\n%s\n\n%s", what, p, humanBytes(n.Size)),
+		Title:   "Move to " + bin,
+		Message: fmt.Sprintf("Move this %s to the %s?\n\n%s\n\n%s", what, bin, p, humanBytes(n.Size)),
 		Buttons: []string{"Yes", "No"}, DefaultButton: "No", CancelButton: "No",
 	})
 	if ans != "Yes" && ans != "Ok" {

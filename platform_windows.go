@@ -9,15 +9,10 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// DriveInfo describes one mounted volume.
-type DriveInfo struct {
-	Path  string `json:"path"`
-	Label string `json:"label"`
-	FS    string `json:"fs"`
-	Total int64  `json:"total"`
-	Free  int64  `json:"free"`
-	Type  string `json:"type"`
-}
+func isVolumeRoot(p string) bool { return len(p) == 3 && strings.HasSuffix(p, `:\`) }
+
+// skipDir reports directories that must not be descended into.
+func skipDir(string) bool { return false }
 
 func listDrives() []DriveInfo {
 	var out []DriveInfo

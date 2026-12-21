@@ -7,7 +7,7 @@
   --dim: #9aa1ad;
   --accent: #4fb3c8;
   --danger: #e0605a;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-size: 13px;
   color: var(--text);
   background: var(--bg);

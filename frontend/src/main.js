@@ -4,6 +4,10 @@ import {
 import { EventsOn, ClipboardSetText } from '../wailsjs/runtime/runtime';
 
 const $ = (id) => document.getElementById(id);
+const IS_MAC = /Mac/.test(navigator.platform || navigator.userAgent);
+const BIN = IS_MAC ? 'Trash' : 'Recycle Bin';
+const FAMILY = '"Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+const FONT = '11px ' + FAMILY, FONT_B = '600 11px ' + FAMILY;
 const canvas = $('map'), overlay = $('overlay');
 const ctx = canvas.getContext('2d'), octx = overlay.getContext('2d');
 
@@ -141,7 +145,7 @@ function drawNode(n, x, y, w, h, depth, parent) {
       ctx.fillStyle = dirHead(depth);
       ctx.fillRect(x0 + 1, y0 + 1, rw - 2, hdr - 1);
       ctx.fillStyle = '#fff';
-      ctx.font = '600 11px Segoe UI';
+      ctx.font = FONT_B;
       const size = fmtBytes(n.s);
       const sw = ctx.measureText(size).width;
       const room = rw - 10;
@@ -150,7 +154,7 @@ function drawNode(n, x, y, w, h, depth, parent) {
         name = fitText(ctx, name, room - sw - 10);
         ctx.fillText(name, x0 + 5, y0 + 12);
         ctx.fillStyle = 'rgba(255,255,255,.75)';
-        ctx.font = '11px Segoe UI';
+        ctx.font = FONT;
         ctx.fillText(size, x0 + rw - 5 - sw, y0 + 12);
       } else {
         ctx.fillText(fitText(ctx, name, room), x0 + 5, y0 + 12);
@@ -175,7 +179,7 @@ function drawNode(n, x, y, w, h, depth, parent) {
   }
   if (rw >= 34 && rh >= 15) {
     ctx.fillStyle = 'rgba(0,0,0,.85)';
-    ctx.font = '11px Segoe UI';
+    ctx.font = FONT;
     const t = fitText(ctx, n.n, rw - 8);
     const twoLines = rh >= 30;
     const ty = twoLines ? y0 + rh / 2 - 2 : y0 + rh / 2 + 4;
@@ -203,11 +207,11 @@ function drawPseudo(n, x, y, w, h) {
   }
   if (w >= 50 && h >= 15) {
     ctx.fillStyle = 'rgba(255,255,255,.8)';
-    ctx.font = (n.pseudo === 'other' ? '' : '600 ') + '11px Segoe UI';
+    ctx.font = (n.pseudo === 'other' ? '' : '600 ') + FONT;
     const label = fitText(ctx, n.n, w - 8);
     ctx.fillText(label, x + 4, y + Math.min(h / 2 + 4, 14));
     if (h >= 30 && n.pseudo !== 'other') {
-      ctx.font = '11px Segoe UI';
+      ctx.font = FONT;
       ctx.fillText(fitText(ctx, fmtBytes(n.s), w - 8), x + 4, y + Math.min(h / 2 + 4, 14) + 14);
     }
   }
@@ -354,7 +358,7 @@ $('menu').addEventListener('click', async (e) => {
     else if (cmd === 'reveal') await Reveal(n.id);
     else if (cmd === 'copy') { const i = await Info(n.id); await ClipboardSetText(i.path); flash('Path copied.'); }
     else if (cmd === 'recycle') {
-      if (await Recycle(n.id)) { flash(`Moved ${n.n} to the Recycle Bin (freed ${fmtBytes(n.s)}).`); selected = null; await navigate(view.root.id); }
+      if (await Recycle(n.id)) { flash(`Moved ${n.n} to the ${BIN} (freed ${fmtBytes(n.s)}).`); selected = null; await navigate(view.root.id); }
     }
   } catch (ex) { err(ex); }
 });
@@ -444,14 +448,18 @@ EventsOn('scan:progress', (p) => {
 EventsOn('scan:done', async (r) => {
   $('progress').hidden = true;
   if (!r.ok) {
-    if (!view) showHome();
+    if (!view) if (IS_MAC) {
+  document.querySelector('#menu [data-cmd=reveal]').textContent = 'Show in Finder';
+  document.querySelector('#menu [data-cmd=recycle]').textContent = 'Move to Trash�';
+}
+showHome();
     flash(r.error === 'cancelled' ? 'Scan cancelled.' : 'Scan failed: ' + r.error);
     return;
   }
   $('btnRescan').disabled = $('btnBig').disabled = false;
   await navigate(r.rootId);
   let msg = `Scanned ${fmtNum(r.files)} files in ${fmtNum(r.dirs)} folders (${fmtBytes(r.bytes)}) in ${r.elapsed.toFixed(1)} s`;
-  if (r.errors) msg += ` — ${fmtNum(r.errors)} folder${r.errors === 1 ? '' : 's'} couldn't be read (run as administrator to include them)`;
+  if (r.errors) msg += ` — ${fmtNum(r.errors)} folder${r.errors === 1 ? '' : 's'} couldn't be read (${IS_MAC ? 'give SpaceMap Full Disk Access in System Settings' : 'run as administrator'} to include them)`;
   flash(msg, 8000);
 });
 function rescan() { if (scanPath) startScan(scanPath, scanTotalUsed); }
@@ -473,7 +481,7 @@ async function showHome() {
     el.innerHTML = `<div class="dn"></div><div class="dt"></div>
       <div class="use ${pct > 90 ? 'full' : ''}"><div style="width:${pct.toFixed(1)}%"></div></div>
       <div class="ds">${fmtBytes(d.free)} free of ${fmtBytes(d.total)} · ${pct.toFixed(0)}% used</div>`;
-    el.querySelector('.dn').textContent = `${d.path.slice(0, 2)}  ${d.label || ''}`;
+    el.querySelector('.dn').textContent = IS_MAC ? (d.label || d.path) : `${d.path.slice(0, 2)}  ${d.label || ''}`;
     el.querySelector('.dt').textContent = [d.type, d.fs].filter(Boolean).join(' · ');
     el.onclick = () => startScan(d.path, used);
     box.append(el);
@@ -490,11 +498,11 @@ async function loadBig() {
     const files = await LargestFiles(view.root.id, 100);
     for (const f of files) {
       const li = document.createElement('li');
-      const name = f.path.split('\\').pop();
+      const name = f.path.split(/[\\/]/).pop();
       li.innerHTML = `<span class="bn"></span><span class="bp"></span>`;
       li.querySelector('.bn').textContent = `${fmtBytes(f.size)}  ${name}`;
       li.querySelector('.bp').textContent = f.path;
-      li.title = 'Click to show in Explorer\n' + f.path;
+      li.title = `Click to show in ${IS_MAC ? 'Finder' : 'Explorer'}\n` + f.path;
       li.onclick = () => Reveal(f.id).catch(err);
       list.append(li);
     }
@@ -543,4 +551,8 @@ $('btnBig').onclick = () => {
 };
 $('bigClose').onclick = () => { $('bigPanel').hidden = true; };
 
+if (IS_MAC) {
+  document.querySelector('#menu [data-cmd=reveal]').textContent = 'Show in Finder';
+  document.querySelector('#menu [data-cmd=recycle]').textContent = 'Move to Trash�';
+}
 showHome();

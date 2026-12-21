@@ -60,7 +60,7 @@ func newScanner(ctx context.Context) *scanner {
 // scan walks root and returns the fully sized tree (nil if cancelled).
 func (s *scanner) scan(root string) *Node {
 	root = filepath.Clean(root)
-	if len(root) == 2 && root[1] == ':' {
+	if len(root) == 2 && root[1] == ':' { // "C:" -> "C:\"
 		root += `\`
 	}
 	n := &Node{Name: root, IsDir: true}
@@ -95,6 +95,10 @@ func (s *scanner) walk(n *Node, path string) {
 			s.files.Add(1)
 		case e.IsDir():
 			c.IsDir = true
+			if skipDir(filepath.Join(path, c.Name)) {
+				n.Children = append(n.Children, c)
+				continue
+			}
 			subdirs = append(subdirs, c)
 			s.dirs.Add(1)
 		default:
