@@ -37,8 +37,15 @@ jobs:
       - name: Install Wails
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0
 
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          "${env:ProgramFiles(x86)}\NSIS" >> $env:GITHUB_PATH
+
       - name: Build
-        run: wails build -clean -platform ${{ matrix.platform }}
+        run: wails build -clean -platform ${{ matrix.platform }} ${{ runner.os == 'Windows' && '-nsis' || '' }}
 
       - name: Package (macOS)
         if: runner.os == 'macOS'
@@ -51,15 +58,26 @@ jobs:
       - name: Package (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: Compress-Archive -Path build/bin/SpaceMap.exe -DestinationPath SpaceMap-Windows.zip
+        run: |
+          Compress-Archive -Path build/bin/SpaceMap.exe -DestinationPath SpaceMap-Windows.zip
+          Copy-Item build/bin/SpaceMap-amd64-installer.exe SpaceMap-Setup.exe
+
+      - name: Test installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./build/windows/installer/test.ps1 -Setup ./SpaceMap-Setup.exe
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.artifact }}.zip
+          path: |
+            ${{ matrix.artifact }}.zip
+            SpaceMap-Setup.exe
 
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.artifact }}.zip
+          files: |
+            ${{ matrix.artifact }}.zip
+            SpaceMap-Setup.exe

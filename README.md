@@ -2,6 +2,12 @@
 
 A fast disk-space treemap for Windows and macOS (Go + Wails). Each file is a box sized by how much space it takes, nested inside its folders, so the big stuff jumps out.
 
+**[User guide](docs/USER-GUIDE.md)**: install, use and troubleshooting.
+
+## Install on Windows
+
+Run `SpaceMap-Setup.exe`. It installs to `C:\Program Files\WSS Utilities\SpaceMap` and adds a desktop shortcut and a **WSS Utilities** Start menu folder.
+
 ## Use
 
 - **Start screen**: click a drive card, or **Folder…** to map any folder.
@@ -28,6 +34,8 @@ wails build
 ```
 
 The output is `build\bin\SpaceMap.exe`.
+
+For the installer, install [NSIS](https://nsis.sourceforge.io), then run `wails build -nsis`. GitHub Actions builds it on every push to `main`, and tests a silent install and uninstall with `build/windows/installer/test.ps1`. The version comes from `productVersion` in `wails.json`.
 
 ## macOS
 

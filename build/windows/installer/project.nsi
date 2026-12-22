@@ -34,6 +34,9 @@ Unicode true
 ####
 !include "wails_tools.nsh"
 
+# Folder used under both Program Files and the Start menu
+!define PROGRAM_FOLDER "WSS Utilities"
+
 # The version information for this two must consist of 4 parts
 VIProductVersion "${INFO_PRODUCTVERSION}.0"
 VIFileVersion    "${INFO_PRODUCTVERSION}.0"
@@ -56,6 +59,11 @@ ManifestDPIAware true
 !define MUI_FINISHPAGE_NOAUTOCLOSE # Wait on the INSTFILES page so the user can take a look into the details of the installation steps
 !define MUI_ABORTWARNING # This will warn the user if they exit from the installer.
 
+# Start the app through Explorer so it doesn't inherit the installer's administrator rights
+!define MUI_FINISHPAGE_RUN "$WINDIR\explorer.exe"
+!define MUI_FINISHPAGE_RUN_PARAMETERS "$\"$INSTDIR\${PRODUCT_EXECUTABLE}$\""
+!define MUI_FINISHPAGE_RUN_TEXT "Start ${INFO_PRODUCTNAME}"
+
 !insertmacro MUI_PAGE_WELCOME # Welcome to the installer page.
 # !insertmacro MUI_PAGE_LICENSE "resources\eula.txt" # Adds a EULA page to the installer
 !insertmacro MUI_PAGE_DIRECTORY # In which folder install page.
@@ -72,15 +80,7 @@ ManifestDPIAware true
 
 Name "${INFO_PRODUCTNAME}"
 OutFile "..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe" # Name of the installer's file.
-!ifdef WAILS_INSTALL_SCOPE
-  !if "${WAILS_INSTALL_SCOPE}" == "user"
-    InstallDir "$LOCALAPPDATA\Programs\${INFO_PRODUCTNAME}"
-  !else
-    InstallDir "$PROGRAMFILES64\${INFO_COMPANYNAME}\${INFO_PRODUCTNAME}"
-  !endif
-!else
-  InstallDir "$PROGRAMFILES64\${INFO_COMPANYNAME}\${INFO_PRODUCTNAME}"
-!endif # Default installing folder ($PROGRAMFILES is Program Files folder).
+InstallDir "$PROGRAMFILES64\${PROGRAM_FOLDER}\${INFO_PRODUCTNAME}"
 ShowInstDetails show # This will always show the installation details.
 
 Function .onInit
@@ -96,7 +96,8 @@ Section
 
     !insertmacro wails.files
 
-    CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
+    CreateDirectory "$SMPROGRAMS\${PROGRAM_FOLDER}"
+    CreateShortcut "$SMPROGRAMS\${PROGRAM_FOLDER}\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 
     !insertmacro wails.associateFiles
@@ -108,15 +109,31 @@ SectionEnd
 Section "uninstall"
     !insertmacro wails.setShellContext
 
-    RMDir /r "$AppData\${PRODUCT_EXECUTABLE}" # Remove the WebView2 DataPath
+    # The exe can't be deleted while SpaceMap is running
+    retry:
+    Delete "$INSTDIR\${PRODUCT_EXECUTABLE}"
+    ${If} ${FileExists} "$INSTDIR\${PRODUCT_EXECUTABLE}"
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close ${INFO_PRODUCTNAME}, then click Retry." /SD IDCANCEL IDRETRY retry
+        SetErrorLevel 2
+        Abort
+    ${EndIf}
 
-    RMDir /r $INSTDIR
+    # The WebView2 data folder is per user
+    SetShellVarContext current
+    RMDir /r "$APPDATA\${PRODUCT_EXECUTABLE}"
+    !insertmacro wails.setShellContext
 
-    Delete "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk"
     Delete "$DESKTOP\${INFO_PRODUCTNAME}.lnk"
+    Delete "$SMPROGRAMS\${PROGRAM_FOLDER}\${INFO_PRODUCTNAME}.lnk"
+    RMDir "$SMPROGRAMS\${PROGRAM_FOLDER}" # Only removed if empty
 
     !insertmacro wails.unassociateFiles
     !insertmacro wails.unassociateCustomProtocols
 
     !insertmacro wails.deleteUninstaller
+
+    # No /r: other files and other WSS Utilities programs are left alone
+    SetOutPath "$TEMP"
+    RMDir "$INSTDIR"
+    RMDir "$PROGRAMFILES64\${PROGRAM_FOLDER}"
 SectionEnd
