@@ -448,11 +448,8 @@ EventsOn('scan:progress', (p) => {
 EventsOn('scan:done', async (r) => {
   $('progress').hidden = true;
   if (!r.ok) {
-    if (!view) if (IS_MAC) {
-  document.querySelector('#menu [data-cmd=reveal]').textContent = 'Show in Finder';
-  document.querySelector('#menu [data-cmd=recycle]').textContent = 'Move to Trash…';
-}
-showHome();
+    if (view) $('stMain').textContent = view.path;
+    else showHome();
     flash(r.error === 'cancelled' ? 'Scan cancelled.' : 'Scan failed: ' + r.error);
     return;
   }
@@ -553,6 +550,6 @@ $('bigClose').onclick = () => { $('bigPanel').hidden = true; };
 
 if (IS_MAC) {
   document.querySelector('#menu [data-cmd=reveal]').textContent = 'Show in Finder';
-  document.querySelector('#menu [data-cmd=recycle]').textContent = 'Move to Trash…';
+  document.querySelector('#menu [data-cmd=recycle]').textContent = 'Move to Trashâ€¦';
 }
 showHome();

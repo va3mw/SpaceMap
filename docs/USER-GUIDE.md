@@ -14,7 +14,7 @@ SpaceMap shows what is filling a drive or folder. Every file is a box, sized by 
 
 You need 64-bit Windows 10 or 11, and administrator rights for the install.
 
-1. Run **SpaceMap-Setup.exe**.
+1. Download [SpaceMap-Setup.exe](https://github.com/va3mw/SpaceMap/releases/latest/download/SpaceMap-Setup.exe) and run it.
 2. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the installer isn't signed.
 3. Click **Yes** when Windows asks for permission, then follow the steps.
 4. On the last page, leave **Start SpaceMap** ticked to open it straight away.
@@ -33,12 +33,12 @@ If the PC doesn't have Microsoft's WebView2 Runtime, the installer downloads it,
 
 **To uninstall**, close SpaceMap, open Windows **Settings → Apps → Installed apps**, find **SpaceMap**, and choose **Uninstall**.
 
-**To run it without installing**, unzip `SpaceMap-Windows.zip` and open `SpaceMap.exe`.
+**To run it without installing**, download and unzip [SpaceMap-Windows.zip](https://github.com/va3mw/SpaceMap/releases/latest/download/SpaceMap-Windows.zip) and open `SpaceMap.exe`.
 
 ## Install on a Mac
 
-1. Unzip `SpaceMap-macOS.zip` and move **SpaceMap** to **Applications**.
-2. The app isn't notarized, so macOS may block it the first time. Right-click it, choose **Open**, then confirm. If macOS still blocks it, run this in Terminal:
+1. Download [SpaceMap-macOS.zip](https://github.com/va3mw/SpaceMap/releases/latest/download/SpaceMap-macOS.zip), unzip it and move **SpaceMap** to **Applications**.
+2. The app isn't notarized, so macOS blocks it the first time you open it. Go to **System Settings → Privacy & Security** and choose **Open Anyway**. If macOS still blocks it, run this in Terminal:
 
    ```
    xattr -dr com.apple.quarantine /Applications/SpaceMap.app

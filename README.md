@@ -2,7 +2,9 @@
 
 A fast disk-space treemap for Windows and macOS (Go + Wails). Each file is a box sized by how much space it takes, nested inside its folders, so the big stuff jumps out.
 
-**[User guide](docs/USER-GUIDE.md)**: install, use and troubleshooting.
+**[Download SpaceMap](https://va3mw.github.io/SpaceMap/)** · [User guide](docs/USER-GUIDE.md)
+
+![SpaceMap showing a drive as coloured boxes](docs/map.png)
 
 ## Install on Windows
 
@@ -41,6 +43,6 @@ For the installer, install [NSIS](https://nsis.sourceforge.io), then run `wails 
 
 A Mac build (one app for both Apple Silicon and Intel) is made by GitHub Actions on every push to `main`. Download `SpaceMap-macOS` from the run's artifacts, or from a release when a `v*` tag is pushed.
 
-The app is not notarized. The first time, right-click **SpaceMap.app**, choose **Open**, then confirm. Or run `xattr -dr com.apple.quarantine SpaceMap.app` in Terminal.
+The app is not notarized. The first time, open it, then choose **Open Anyway** in System Settings → Privacy & Security. Or run `xattr -dr com.apple.quarantine SpaceMap.app` in Terminal.
 
 To see every folder, give SpaceMap **Full Disk Access** in System Settings → Privacy & Security. Scanning `/` skips other volumes (`/Volumes`) and doesn't count the data volume twice. Deleting moves items to the Trash through Finder, so **Put Back** works. The first time, macOS asks to let SpaceMap control Finder.

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceMap download</title>
+<meta name="description" content="SpaceMap shows what is filling your drive as a map of boxes, sized by file. Download it for Windows or Mac.">
+<meta property="og:title" content="SpaceMap: see what's filling your drive">
+<meta property="og:description" content="A disk-space map for Windows and Mac.">
+<meta property="og:image" content="https://va3mw.github.io/SpaceMap/map.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#181a1f);--ink:light-dark(#181a1f,#f1f1ee);--soft:light-dark(#50545d,#b4b8c0);--line:light-dark(#d9dbe0,#3a3e47);--hero:#e0a35f;--dark:#181a1f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.01em;margin-bottom:24px}
+h3{font-size:20px;margin-bottom:8px}
+p{margin:0 0 12px}a{color:inherit}
+img{display:block;width:100%;height:auto}
+.hero{background:var(--hero);color:var(--dark);padding-top:20px;padding-bottom:0}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-bottom:clamp(28px,4vw,52px)}
+nav b{display:flex;align-items:center;gap:10px;font-size:20px;margin-right:auto}
+nav img{width:32px}
+nav a{padding:10px 0}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:36px}
+.top p{font-size:19px;margin:16px 0 0;max-width:34em}
+.get{display:flex;flex-wrap:wrap;gap:12px}
+.btn{flex:1 1 200px;display:block;padding:14px 20px;border-radius:6px;background:var(--dark);color:#fff;text-decoration:none;font-weight:700;font-size:18px;border:2px solid var(--dark)}
+.btn small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.btn.alt{background:transparent;color:var(--dark)}
+.btn:hover{background:#000;color:#fff}
+a:focus-visible{outline:3px solid #1769c2;outline-offset:3px}
+.shot{border-radius:8px 8px 0 0;overflow:hidden;box-shadow:0 0 0 1px #0004,0 -2px 30px #0003}
+.cap{background:var(--dark);color:#c9ccd3;font-size:14px;padding-top:12px;padding-bottom:12px}
+.cap p{margin:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}
+ol{margin:0;padding-left:1.3em}li{margin-bottom:10px;padding-left:4px}
+.note{color:var(--soft);font-size:15px}
+.big{background:var(--dark);color:#f1f1ee}
+.big .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:32px 56px;align-items:center}
+.big img{border-radius:8px;box-shadow:0 0 0 1px #fff3}
+.big ul{margin:0;padding-left:1.2em}
+code{font:14px/1.5 Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:light-dark(#f0f1f3,#24272e);padding:12px 14px;border-radius:6px;margin:0 0 10px}
+footer{border-top:1px solid var(--line);padding-top:24px;padding-bottom:32px}
+footer .in{display:flex;flex-wrap:wrap;gap:4px 24px}
+footer a{padding:8px 0}
+@media(max-width:760px){.top,.two,.big .in{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="in">
+  <nav><b><img src="icon.svg" alt="">SpaceMap</b><a href="#install">Install</a><a href="https://github.com/va3mw/SpaceMap/blob/main/docs/USER-GUIDE.md">User guide</a><a href="https://github.com/va3mw/SpaceMap">GitHub</a></nav>
+  <div class="top">
+    <div><h1>See what's filling your drive</h1>
+    <p>SpaceMap draws every file as a box. The bigger the box, the more space the file takes, so you can spot what to clear out.</p></div>
+    <div class="get">
+      <a class="btn" id="get-windows" href="https://github.com/va3mw/SpaceMap/releases/latest/download/SpaceMap-Setup.exe">Download for Windows<small>Windows 10 or 11, 64-bit</small></a>
+      <a class="btn alt" id="get-mac" href="https://github.com/va3mw/SpaceMap/releases/latest/download/SpaceMap-macOS.zip">Download for Mac<small>Apple silicon and Intel</small></a>
+    </div>
+  </div>
+  <div class="shot"><img src="map.png" width="1360" height="820" alt="SpaceMap showing a 499 GB drive as coloured boxes, grouped into folders such as Videos, Backups and Photos"></div>
+</div></header>
+<div class="band cap"><div class="in"><p>A drive coloured by file type. The files shown are samples.</p></div></div>
+
+<main>
+<section class="band" id="install"><div class="in">
+  <h2>Install it</h2>
+  <div class="two">
+    <div><h3>Windows</h3>
+      <ol>
+        <li>Run <b>SpaceMap-Setup.exe</b> from your Downloads folder.</li>
+        <li>If you see "Windows protected your PC", choose <b>More info</b>, then <b>Run anyway</b>. Windows shows this because the installer isn't signed.</li>
+        <li>Follow the steps, then open <b>SpaceMap</b> from the desktop, or from <b>WSS Utilities</b> in the Start menu.</li>
+      </ol>
+      <p class="note">You need administrator rights to install. To run it without installing, <a href="https://github.com/va3mw/SpaceMap/releases/latest/download/SpaceMap-Windows.zip">download the zip</a>, unzip it and open SpaceMap.exe.</p>
+    </div>
+    <div><h3>Mac</h3>
+      <ol>
+        <li>Unzip the download and move <b>SpaceMap</b> to <b>Applications</b>.</li>
+        <li>Open it. macOS blocks it the first time because the app isn't notarized. Go to <b>System Settings → Privacy &amp; Security</b> and choose <b>Open Anyway</b>.</li>
+        <li>If macOS still blocks it, run this in Terminal:</li>
+      </ol>
+      <pre><code>xattr -dr com.apple.quarantine /Applications/SpaceMap.app</code></pre>
+      <p class="note">The Mac version hasn't been tested on a real Mac yet. <a href="https://github.com/va3mw/SpaceMap/issues">Report a problem</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band big"><div class="in">
+  <div><h2>Find the big ones and clear them out</h2>
+    <ul>
+      <li><b>Largest files</b> lists the 100 biggest files in view.</li>
+      <li>Double-click a folder to zoom in. Press Backspace to go back up.</li>
+      <li>Right-click a file to open it, find it in its folder, or move it to the Recycle Bin or Trash.</li>
+      <li>SpaceMap asks before it moves anything, and you can restore it until you empty the bin.</li>
+    </ul></div>
+  <img src="largest-files.png" width="1360" height="820" loading="lazy" alt="SpaceMap with the Largest files list open beside the map">
+</div></section>
+</main>
+
+<footer class="band"><div class="in"><a href="https://github.com/va3mw/SpaceMap/blob/main/docs/USER-GUIDE.md">User guide</a><a href="https://github.com/va3mw/SpaceMap/releases">All versions</a><a href="https://github.com/va3mw/SpaceMap/issues">Report a problem</a></div></footer>
+</body>
+</html>
