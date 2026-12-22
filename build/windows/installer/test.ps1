@@ -49,6 +49,11 @@ Assert-That (-not (Test-Path $key)) 'uninstall entry removed'
 Assert-That (Test-Path $other) 'unrelated file kept'
 Remove-Item $other
 
+# Uninstall the way Windows does: the uninstaller hands over to a temporary copy, so it can delete
+# itself (it can't with _?=), and the first process exits early. Hence the wait.
+Remove-Item "$dir\uninstall.exe" -ErrorAction SilentlyContinue
 Invoke-Silent $Setup '/S'
-Invoke-Silent "$dir\uninstall.exe" "/S _?=$dir"
+Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
+for ($i = 0; $i -lt 30 -and (Test-Path $folder); $i++) { Start-Sleep 1 }
+if (Test-Path $folder) { Get-ChildItem $folder -Recurse | Out-Host }
 Assert-That (-not (Test-Path $folder)) 'empty WSS Utilities folder removed'
