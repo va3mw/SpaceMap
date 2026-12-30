@@ -24,8 +24,8 @@ The installer adds:
 | What | Where |
 | --- | --- |
 | Desktop shortcut | **SpaceMap** on the desktop, for every user of the PC |
-| Start menu folder | **WSS Utilities**, containing **SpaceMap** |
-| Program | `C:\Program Files\WSS Utilities\SpaceMap` |
+| Start menu folder | **VA3MW Tools**, containing **SpaceMap** |
+| Program | `C:\Program Files\SpaceMap` |
 
 If the PC doesn't have Microsoft's WebView2 Runtime, the installer downloads it, so it needs an internet connection. Windows 11 already includes it.
 

@@ -8,7 +8,7 @@ A fast disk-space treemap for Windows and macOS (Go + Wails). Each file is a box
 
 ## Install on Windows
 
-Run `SpaceMap-Setup.exe`. It installs to `C:\Program Files\WSS Utilities\SpaceMap` and adds a desktop shortcut and a **WSS Utilities** Start menu folder.
+Run `SpaceMap-Setup.exe`. It installs to `C:\Program Files\SpaceMap` and adds a desktop shortcut and a **VA3MW Tools** Start menu folder.
 
 ## Use
 

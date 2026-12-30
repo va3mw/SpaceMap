@@ -2,10 +2,10 @@
 param([Parameter(Mandatory)][string]$Setup)
 $ErrorActionPreference = 'Stop'
 
-$folder = "$env:ProgramFiles\WSS Utilities"
-$dir    = "$folder\SpaceMap"
+$dir    = "$env:ProgramFiles\SpaceMap"
 $exe    = "$dir\SpaceMap.exe"
-$menu   = "$([Environment]::GetFolderPath('CommonPrograms'))\WSS Utilities"
+$menu   = "$([Environment]::GetFolderPath('CommonPrograms'))\VA3MW Tools"
+$old    = "$env:ProgramFiles\WSS Utilities", "$([Environment]::GetFolderPath('CommonPrograms'))\WSS Utilities"
 $links  = "$menu\SpaceMap.lnk", "$([Environment]::GetFolderPath('CommonDesktopDirectory'))\SpaceMap.lnk"
 $key    = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\va3mwSpaceMap'
 
@@ -19,7 +19,11 @@ function Invoke-Silent($file, $arguments) {
 }
 
 $Setup = (Resolve-Path $Setup).Path
+# What version 0.2.1 left behind, which the installer must tidy up
+New-Item -ItemType Directory -Force "$($old[0])\SpaceMap", $old[1] | Out-Null
+foreach ($f in "$($old[0])\SpaceMap\SpaceMap.exe", "$($old[0])\SpaceMap\uninstall.exe", "$($old[1])\SpaceMap.lnk") { Set-Content $f 'x' }
 Invoke-Silent $Setup '/S'
+foreach ($f in $old) { Assert-That (-not (Test-Path $f)) "removed $f" }
 Invoke-Silent $Setup '/S'   # installing over an existing copy must work too
 
 Assert-That (Test-Path $exe) "installed $exe"
@@ -54,6 +58,6 @@ Remove-Item $other
 Remove-Item "$dir\uninstall.exe" -ErrorAction SilentlyContinue
 Invoke-Silent $Setup '/S'
 Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
-for ($i = 0; $i -lt 30 -and (Test-Path $folder); $i++) { Start-Sleep 1 }
-if (Test-Path $folder) { Get-ChildItem $folder -Recurse | Out-Host }
-Assert-That (-not (Test-Path $folder)) 'empty WSS Utilities folder removed'
+for ($i = 0; $i -lt 30 -and (Test-Path $dir); $i++) { Start-Sleep 1 }
+if (Test-Path $dir) { Get-ChildItem $dir -Recurse | Out-Host }
+Assert-That (-not (Test-Path $dir)) 'empty SpaceMap folder removed'

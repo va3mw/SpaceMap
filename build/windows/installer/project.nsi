@@ -34,8 +34,11 @@ Unicode true
 ####
 !include "wails_tools.nsh"
 
-# Folder used under both Program Files and the Start menu
-!define PROGRAM_FOLDER "WSS Utilities"
+# Start menu folder, shared with VA3MW's other programs
+!define MENU_FOLDER "VA3MW Tools"
+
+# Up to 0.2.1 this folder was used under both Program Files and the Start menu
+!define OLD_FOLDER "WSS Utilities"
 
 # The version information for this two must consist of 4 parts
 VIProductVersion "${INFO_PRODUCTVERSION}.0"
@@ -80,7 +83,7 @@ ManifestDPIAware true
 
 Name "${INFO_PRODUCTNAME}"
 OutFile "..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe" # Name of the installer's file.
-InstallDir "$PROGRAMFILES64\${PROGRAM_FOLDER}\${INFO_PRODUCTNAME}"
+InstallDir "$PROGRAMFILES64\${INFO_PRODUCTNAME}"
 ShowInstDetails show # This will always show the installation details.
 
 Function .onInit
@@ -96,14 +99,23 @@ Section
 
     !insertmacro wails.files
 
-    CreateDirectory "$SMPROGRAMS\${PROGRAM_FOLDER}"
-    CreateShortcut "$SMPROGRAMS\${PROGRAM_FOLDER}\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
+    CreateDirectory "$SMPROGRAMS\${MENU_FOLDER}"
+    CreateShortcut "$SMPROGRAMS\${MENU_FOLDER}\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 
     !insertmacro wails.associateFiles
     !insertmacro wails.associateCustomProtocols
 
     !insertmacro wails.writeUninstaller
+
+    # Tidy up after an older version. No /r: anything else in there is left alone.
+    # An exe that is still running is deleted at the next restart.
+    Delete "$SMPROGRAMS\${OLD_FOLDER}\${INFO_PRODUCTNAME}.lnk"
+    RMDir "$SMPROGRAMS\${OLD_FOLDER}"
+    Delete /REBOOTOK "$PROGRAMFILES64\${OLD_FOLDER}\${INFO_PRODUCTNAME}\${PRODUCT_EXECUTABLE}"
+    Delete "$PROGRAMFILES64\${OLD_FOLDER}\${INFO_PRODUCTNAME}\uninstall.exe"
+    RMDir "$PROGRAMFILES64\${OLD_FOLDER}\${INFO_PRODUCTNAME}"
+    RMDir "$PROGRAMFILES64\${OLD_FOLDER}"
 SectionEnd
 
 Section "uninstall"
@@ -124,16 +136,15 @@ Section "uninstall"
     !insertmacro wails.setShellContext
 
     Delete "$DESKTOP\${INFO_PRODUCTNAME}.lnk"
-    Delete "$SMPROGRAMS\${PROGRAM_FOLDER}\${INFO_PRODUCTNAME}.lnk"
-    RMDir "$SMPROGRAMS\${PROGRAM_FOLDER}" # Only removed if empty
+    Delete "$SMPROGRAMS\${MENU_FOLDER}\${INFO_PRODUCTNAME}.lnk"
+    RMDir "$SMPROGRAMS\${MENU_FOLDER}" # Only removed if empty
 
     !insertmacro wails.unassociateFiles
     !insertmacro wails.unassociateCustomProtocols
 
     !insertmacro wails.deleteUninstaller
 
-    # No /r: other files and other WSS Utilities programs are left alone
+    # No /r: other files are left alone
     SetOutPath "$TEMP"
     RMDir "$INSTDIR"
-    RMDir "$PROGRAMFILES64\${PROGRAM_FOLDER}"
 SectionEnd
