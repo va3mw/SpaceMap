@@ -1,7 +1,8 @@
 import {
   Drives, PickFolder, Scan, CancelScan, GetView, Info, Open, Reveal, Recycle, LargestFiles,
+  CheckVersion, CreateReport, NoteError,
 } from '../wailsjs/go/main/App';
-import { EventsOn, ClipboardSetText } from '../wailsjs/runtime/runtime';
+import { EventsOn, ClipboardSetText, BrowserOpenURL } from '../wailsjs/runtime/runtime';
 
 const $ = (id) => document.getElementById(id);
 const IS_MAC = /Mac/.test(navigator.platform || navigator.userAgent);
@@ -383,7 +384,8 @@ overlay.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { hideMenu(); $('bigPanel').hidden = true; }
+  if (e.key === 'Escape') { hideMenu(); $('bigPanel').hidden = true; $('about').hidden = $('report').hidden = true; }
+  if (!$('about').hidden || !$('report').hidden) return;
   if (!view || !$('progress').hidden) return;
   if (e.key === 'Backspace') { e.preventDefault(); goUp(); }
   if (e.key === 'Home') navigate(view.crumbs[0].id);
@@ -534,6 +536,48 @@ new ResizeObserver(() => {
 }).observe($('mapWrap'));
 
 $('btnHome').onclick = () => { if ($('progress').hidden) showHome(); };
+// ---------- about and problem report ----------
+// The GitHub button needs the latest version, the user's word that the problem
+// happened again on it, and a report saved after that.
+window.addEventListener('error', (e) => NoteError(`page: ${e.message} (line ${e.lineno})`));
+window.addEventListener('unhandledrejection', (e) => NoteError(`page: ${e.reason?.message || e.reason}`));
+
+let report = null;
+const showReport = () => { $('rpGo').disabled = !(report && $('rpAgain').checked); };
+$('btnAbout').onclick = async () => {
+  $('about').hidden = false;
+  $('abVer').textContent = (await CheckVersion()).version;
+};
+$('abClose').onclick = () => { $('about').hidden = true; };
+$('rpClose').onclick = () => { $('report').hidden = true; };
+$('abIssue').onclick = async () => {
+  $('about').hidden = true; $('report').hidden = false;
+  report = null;
+  $('rpAgain').checked = false; $('rpAgain').disabled = true;
+  $('rpUpdate').hidden = true; $('rpPath').textContent = ''; $('rpVer').textContent = 'Checking…';
+  showReport();
+  const v = await CheckVersion();
+  $('rpUpdate').hidden = !v.newer;
+  $('rpAgain').disabled = v.newer;
+  $('rpAgainText').textContent = `It happened again on version ${v.newer ? v.latest : v.version}`;
+  $('rpVer').textContent = v.newer ? `SpaceMap ${v.latest} is available and you have ${v.version}. Update, then try again.`
+    : v.latest ? `You have the latest version, ${v.version}.`
+    : `You have ${v.version}. SpaceMap could not check for a newer one, so please look on its web page.`;
+};
+$('rpUpdate').onclick = () => BrowserOpenURL('https://va3mw.github.io/SpaceMap/');
+$('rpAgain').onchange = () => { report = null; $('rpPath').textContent = ''; showReport(); }; // the report holds this answer
+$('rpSave').onclick = async () => {
+  $('rpSave').disabled = true;
+  try { report = await CreateReport($('rpAgain').checked); $('rpPath').textContent = 'Saved: ' + report.path; }
+  catch (e) { $('rpPath').textContent = String(e); }
+  $('rpSave').disabled = false;
+  showReport();
+};
+$('rpGo').onclick = async () => {
+  if (!await ClipboardSetText(report.text)) $('rpPath').textContent = 'Could not copy the report. Copy the text from the open file instead.';
+  BrowserOpenURL('https://github.com/va3mw/SpaceMap/issues/new');
+};
+
 $('btnFolder').onclick = async () => { const p = await PickFolder(); if (p) startScan(p, 0); };
 $('btnUp').onclick = goUp;
 $('btnTop').onclick = () => view && navigate(view.crumbs[0].id);

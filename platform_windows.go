@@ -113,3 +113,6 @@ func recycle(path string) error {
 	}
 	return nil
 }
+
+// isAdmin reports whether system folders can be read.
+func isAdmin() bool { return windows.GetCurrentProcessToken().IsElevated() }

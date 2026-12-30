@@ -6,6 +6,14 @@ export function CancelScan() {
   return window['go']['main']['App']['CancelScan']();
 }
 
+export function CheckVersion() {
+  return window['go']['main']['App']['CheckVersion']();
+}
+
+export function CreateReport(arg1) {
+  return window['go']['main']['App']['CreateReport'](arg1);
+}
+
 export function Drives() {
   return window['go']['main']['App']['Drives']();
 }
@@ -20,6 +28,10 @@ export function Info(arg1) {
 
 export function LargestFiles(arg1, arg2) {
   return window['go']['main']['App']['LargestFiles'](arg1, arg2);
+}
+
+export function NoteError(arg1) {
+  return window['go']['main']['App']['NoteError'](arg1);
 }
 
 export function Open(arg1) {

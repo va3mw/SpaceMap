@@ -167,3 +167,38 @@ export namespace main {
 
 }
 
+export namespace report {
+	
+	export class File {
+	    path: string;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new File(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.text = source["text"];
+	    }
+	}
+	export class Version {
+	    version: string;
+	    latest: string;
+	    newer: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Version(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.version = source["version"];
+	        this.latest = source["latest"];
+	        this.newer = source["newer"];
+	    }
+	}
+
+}
+

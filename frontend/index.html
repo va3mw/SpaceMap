@@ -25,6 +25,7 @@
   <label title="Show free and unscanned space on drive maps"><input type="checkbox" id="showFree"/> Free space</label>
   <button id="btnBig" title="Largest files in this view" disabled>Largest files</button>
   <nav id="crumbs"></nav>
+  <button id="btnAbout" title="About SpaceMap and problem reports">About</button>
 </header>
 
 <main id="main">
@@ -64,6 +65,33 @@
   <div data-cmd="recycle" class="danger">Move to Recycle Bin…</div>
 </div>
 <div id="tip" hidden></div>
+
+<div id="about" class="cover" hidden>
+  <div class="box">
+    <div class="ptitle">SpaceMap <span id="abVer"></span></div>
+    <p>By Michael Walker VA3MW and Claude. <b>Not related to FlexRadio.</b></p>
+    <div class="foot"><button id="abIssue">Report a problem…</button><button id="abClose">Close</button></div>
+  </div>
+</div>
+
+<div id="report" class="cover" hidden>
+  <div class="box">
+    <div class="ptitle">Report a problem</div>
+    <b>1. Use the latest version</b>
+    <p id="rpVer"></p>
+    <button id="rpUpdate" hidden>Get the update</button>
+    <b>2. Make it happen again</b>
+    <p>It may already be fixed.</p>
+    <label><input id="rpAgain" type="checkbox" disabled/> <span id="rpAgainText">It happened again on this version</span></label>
+    <b>3. Save a report</b>
+    <p>Collects your drives' sizes, the last scan's totals and recent errors in a text file in Documents, and opens it. File, folder and drive names are left out. Nothing is sent.</p>
+    <button id="rpSave">Save report</button>
+    <p id="rpPath"></p>
+    <b>4. Start an issue on GitHub</b>
+    <p>Read the report first, because the page is public. The button copies the report and opens GitHub: paste it there and fill in the first three parts.</p>
+    <div class="foot"><button id="rpGo" disabled>Copy report and open GitHub</button><button id="rpClose">Close</button></div>
+  </div>
+</div>
 
 <script src="./src/main.js" type="module"></script>
 </body>

@@ -29,6 +29,10 @@ Tiny items are grouped into a hatched "N small items" box. Zoom in to see them.
 - Sizes are logical file sizes. Hard links (such as `C:\Windows\WinSxS`) are counted once per link, so system folders can look bigger than they are on disk.
 - Without administrator rights, some system folders can't be read. The status bar says how many were skipped. Run as administrator to include them.
 
+## Report a problem
+
+Open **About > Report a problem…**. It checks that you have the latest version, asks you to make the problem happen again on it, and saves a text file in Documents with your drives' sizes, the last scan's totals and recent errors. Read it, then click **Copy report and open GitHub** and paste it into the new issue (you need a free GitHub account). File, folder and drive names are left out, and SpaceMap sends nothing itself.
+
 ## Build
 
 ```

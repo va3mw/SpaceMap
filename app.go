@@ -20,6 +20,10 @@ type App struct {
 	table    []*Node
 	cancel   context.CancelFunc
 	scanning bool
+	last     *lastScan // for a problem report
+
+	errMu sync.Mutex
+	errs  []string
 }
 
 func NewApp() *App { return &App{} }
@@ -100,6 +104,7 @@ func (a *App) Scan(path string) error {
 			a.root, a.table = root, index(root)
 			res.OK, res.RootID = true, root.ID
 		}
+		a.last = &lastScan{Path: path, Result: res}
 		a.mu.Unlock()
 		wr.EventsEmit(a.ctx, "scan:done", res)
 	}()

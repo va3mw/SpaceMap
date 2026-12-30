@@ -93,3 +93,11 @@ label { color: var(--dim); display: flex; align-items: center; gap: 6px; }
 #tip .tn { font-weight: 600; word-break: break-all; }
 #tip .ts { color: var(--dim); }
 [hidden] { display: none !important; }
+
+.cover { position: fixed; inset: 0; background: rgba(10,12,15,.7); display: flex; align-items: center; justify-content: center; z-index: 30; }
+.cover[hidden], .cover [hidden] { display: none; }
+.cover .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; width: min(520px, 92%); max-height: 94%; overflow: auto; }
+.cover .box > b { display: block; margin-top: 16px; }
+.cover p { color: var(--dim); margin: 4px 0 8px; word-break: break-word; }
+.cover p b { color: var(--text); }
+.cover .foot { display: flex; gap: 8px; justify-content: space-between; margin-top: 12px; }
